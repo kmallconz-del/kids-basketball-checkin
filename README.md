@@ -29,7 +29,18 @@ npm run preview    # 预览构建结果
 
 ## 放到手机上用
 
-`npm run build` 生成的 `dist/` 是纯静态文件，放到任何支持 HTTPS 的静态托管上都能用（用的是相对路径，放在子目录下也可以）。用手机浏览器打开后选“添加到主屏幕”，之后可以离线使用。
+合进 `main` 的改动会由 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) 自动测试、构建并发布到 GitHub Pages：
+
+https://kmallconz-del.github.io/kids-basketball-checkin/
+
+用手机浏览器打开后选“添加到主屏幕”，之后可以离线使用。
+
+第一次使用前需要在仓库设置里做两件事：
+
+1. Settings → General → Danger Zone → Change repository visibility，改成 Public（免费套餐下只有公开仓库能用 Pages）。
+2. Settings → Pages → Build and deployment → Source，选 GitHub Actions。
+
+`dist/` 是纯静态文件，用的是相对路径，换到别的 HTTPS 静态托管也可以直接用。
 
 记录跟着浏览器和网址走：换设备、换浏览器或换网址，看到的是一份新的空记录。
 
