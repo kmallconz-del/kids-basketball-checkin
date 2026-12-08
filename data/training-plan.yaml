@@ -4,6 +4,7 @@
 #   - unit: reps（次）/ seconds（秒）/ laps（来回）/ shots（球）
 #   - targets 按 levels 的顺序给出每一级的目标数量；某一级没有该动作时写 null。
 #   - how 是给家长念给孩子听的一句话说明；icon 是显示用的表情符号。
+#   - anim 是示范动画的名字，动画本身在 src/anim/animations.ts；不写就只显示 icon。
 #   - 时长和次数是起步值，不是官方标准。
 version: 1
 weekly_goal_days: 5
@@ -26,24 +27,28 @@ blocks:
         unit: seconds
         targets: [20, 20, 30]
         how: 原地跑，膝盖抬到肚子那么高。
+        anim: high_knees
       - id: warmup.side_slide
         name: 侧滑步
         icon: 🦀
         unit: seconds
         targets: [20, 20, 30]
         how: 屁股坐低，像小螃蟹一样横着走，两只脚不交叉。
+        anim: side_slide
       - id: warmup.frog_jump
         name: 青蛙跳
         icon: 🐸
         unit: seconds
         targets: [20, 20, 30]
         how: 蹲下去，双脚一起往前跳，轻轻落地。
+        anim: frog_jump
       - id: warmup.one_leg
         name: 单脚站立
         icon: 🦩
         unit: seconds
         targets: [20, 20, 30]
         how: 一只脚站稳不晃，数完再换另一只脚。
+        anim: one_leg
 
   - id: ball_feel
     name: 球感
@@ -56,18 +61,21 @@ blocks:
         unit: reps
         targets: [10, 15, 20]
         how: 两只手轮流用力拍球，把手拍热。
+        anim: slaps
       - id: ball_feel.wraps
         name: 绕腰绕腿绕头
         icon: 🌀
         unit: reps
         targets: [10, 15, 20]
         how: 把球绕着腰、腿、头转圈，每个地方都转这么多圈，球不掉地。
+        anim: wraps
       - id: ball_feel.toss_clap
         name: 抛球拍手再接
         icon: 🙌
         unit: reps
         targets: [10, 15, 20]
         how: 把球往上抛，拍一下手，再接住。
+        anim: toss_clap
 
   - id: dribble
     name: 运球
@@ -80,24 +88,28 @@ blocks:
         unit: reps
         targets: [20, 30, 30]
         how: 用手指肚拍球，不用手心，球弹到腰那么高。
+        anim: dribble_right
       - id: dribble.left_still
         name: 原地左手运球
         icon: ⬅️
         unit: reps
         targets: [20, 30, 30]
         how: 用手指肚拍球，不用手心，球弹到腰那么高。
+        anim: dribble_left
       - id: dribble.moving
         name: 走动运球
         icon: 🚶
         unit: laps
         targets: [2, 3, 4]
         how: 边走边拍球，走到头再走回来算一个来回。
+        anim: dribble_moving
       - id: dribble.crossover
         name: 左右手交替运球
         icon: 🔁
         unit: reps
         targets: [null, 10, 20]
         how: 球在身体前面，从一只手拍到另一只手。
+        anim: crossover
 
   - id: pass
     name: 传接球
@@ -110,12 +122,14 @@ blocks:
         unit: reps
         targets: [10, 10, 15]
         how: 两只手从胸口把球推出去，对着墙或者传给爸爸妈妈。
+        anim: chest_pass
       - id: pass.bounce
         name: 击地传球
         icon: ⬇️
         unit: reps
         targets: [10, 10, 15]
         how: 把球往地上砸一下，让它弹起来给对方。
+        anim: bounce_pass
 
   - id: shoot
     name: 投篮
@@ -128,6 +142,7 @@ blocks:
         unit: shots
         targets: [10, 10, 15]
         how: 站在离篮筐一两步的地方，把球高高地抛出去。没有篮筐就对着墙上的目标投。进不进都算。
+        anim: shoot
 
 games:   # 可选的“今日游戏”
   - { id: game.red_green,   name: 红灯绿灯, icon: 🚦, how: 绿灯运球走，红灯双脚急停抱住球。 }

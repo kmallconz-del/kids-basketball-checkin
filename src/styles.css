@@ -182,26 +182,16 @@ ol {
   gap: 10px;
 }
 
-/* 动作按钮：整行都能点 */
+/* 一行动作：左边小图看示范，右边整块打卡 */
 .drill {
-  width: 100%;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  min-height: 76px;
-  padding: 10px 12px;
+  align-items: stretch;
+  min-height: 84px;
   border-radius: 18px;
   border: 2px solid var(--line);
   background: #fffaf3;
   box-shadow: 0 4px 0 var(--line);
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, background 0.2s, border-color 0.2s;
-}
-
-.drill:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--line);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .drill.is-done {
@@ -210,20 +200,71 @@ ol {
   box-shadow: 0 4px 0 #86efac;
 }
 
-.drill-icon {
+.drill-demo {
+  position: relative;
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 72px;
+  margin: 8px 0 8px 8px;
+  padding: 0;
   display: grid;
   place-items: center;
-  font-size: 30px;
   border-radius: 16px;
   background: #fff;
   border: 2px solid var(--line);
+  cursor: pointer;
 }
 
-.is-done .drill-icon {
+.is-done .drill-demo {
   border-color: #86efac;
+}
+
+.drill-demo:active {
+  transform: scale(0.95);
+}
+
+.drill-figure {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+.drill-emoji {
+  font-size: 34px;
+}
+
+.drill-play {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  border: 2px solid #fff;
+}
+
+.drill-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.drill-main:active .check {
+  transform: scale(0.9);
 }
 
 .drill-text {
@@ -514,6 +555,130 @@ ol {
   color: #991b1b;
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* 大图示范 */
+.demo {
+  width: min(92vw, 440px);
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 20px 60px rgba(59, 36, 18, 0.35);
+}
+
+.demo::backdrop {
+  background: rgba(59, 36, 18, 0.55);
+}
+
+.demo-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.demo-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 46dvh;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 22px;
+  border: 2px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+}
+
+.demo-figure {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.demo-emoji {
+  font-size: 120px;
+  cursor: default;
+}
+
+.demo-play {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  padding-left: 6px;
+  border-radius: 50%;
+  background: rgba(249, 115, 22, 0.92);
+  color: #fff;
+  font-size: 30px;
+}
+
+.demo-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 26px;
+  padding: 0 4px;
+}
+
+.demo-name .drill-amount {
+  font-size: 17px;
+  padding: 3px 12px;
+}
+
+.demo-how {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding: 0 4px;
+}
+
+.demo-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.demo-done,
+.demo-close {
+  min-height: 60px;
+  border-radius: 18px;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.demo-done {
+  border: 0;
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--green-deep);
+}
+
+.demo-done.is-done {
+  background: #fff;
+  color: var(--ink-soft);
+  border: 2px solid var(--line);
+  box-shadow: none;
+  font-size: 17px;
+}
+
+.demo-done:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--green-deep);
+}
+
+.demo-close {
+  padding: 0 22px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
 }
 
 /* 底部导航 */

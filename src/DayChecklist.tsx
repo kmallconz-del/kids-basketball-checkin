@@ -1,4 +1,8 @@
+import { useState } from 'react';
+import { ANIMATIONS } from './anim/animations';
+import { Figure } from './anim/Figure';
 import type { DateKey } from './dates';
+import { DrillDemo } from './DrillDemo';
 import { amount } from './labels';
 import { blocksForDay, gameForDate, type Plan } from './plan';
 import { blockDoneCount, getDay, isBlockComplete, toggleDrill, toggleGame, type AppState } from './records';
@@ -8,6 +12,56 @@ interface Props {
   state: AppState;
   dateKey: DateKey;
   onChange: (next: AppState) => void;
+}
+
+interface RowProps {
+  name: string;
+  icon: string;
+  how: string;
+  anim?: string;
+  amount?: string;
+  done: boolean;
+  onToggle: () => void;
+}
+
+/** 一行动作：左边的小图点开看示范，右边整块点一下打卡。 */
+function Row({ name, icon, how, anim, amount: amountText, done, onToggle }: RowProps) {
+  const [showDemo, setShowDemo] = useState(false);
+  const animation = anim ? ANIMATIONS[anim] : undefined;
+  return (
+    <li className={`drill${done ? ' is-done' : ''}`}>
+      <button type="button" className="drill-demo" aria-label={`看${name}怎么做`} onClick={() => setShowDemo(true)}>
+        {animation ? (
+          <Figure anim={animation} playing={false} className="drill-figure" />
+        ) : (
+          <span className="drill-emoji" aria-hidden="true">{icon}</span>
+        )}
+        <span className="drill-play" aria-hidden="true">▶</span>
+      </button>
+      <button type="button" className="drill-main" aria-pressed={done} onClick={onToggle}>
+        <span className="drill-text">
+          <span className="drill-name">
+            {name}
+            {amountText && <span className="drill-amount">{amountText}</span>}
+          </span>
+          <span className="drill-how">{how}</span>
+        </span>
+        <span className="check" aria-hidden="true">{done ? '✓' : ''}</span>
+      </button>
+      {showDemo && (
+        <DrillDemo
+          name={name}
+          icon={icon}
+          how={how}
+          done={done}
+          onToggle={onToggle}
+          onClose={() => setShowDemo(false)}
+          {...(anim === undefined ? {} : { anim })}
+          {...(amountText === undefined ? {} : { amount: amountText })}
+        />
+      )}
+    </li>
+  );
 }
 
 /** 一天的打卡清单：今天页和家长改历史记录共用。 */
@@ -38,26 +92,17 @@ export function DayChecklist({ plan, state, dateKey, onChange }: Props) {
             <ul className="drills">
               {block.drills.map((drill) => {
                 const recorded = day.drills[drill.id];
-                const checked = recorded !== undefined;
                 return (
-                  <li key={drill.id}>
-                    <button
-                      type="button"
-                      className={`drill${checked ? ' is-done' : ''}`}
-                      aria-pressed={checked}
-                      onClick={() => onChange(toggleDrill(state, dateKey, drill))}
-                    >
-                      <span className="drill-icon" aria-hidden="true">{drill.icon}</span>
-                      <span className="drill-text">
-                        <span className="drill-name">
-                          {drill.name}
-                          <span className="drill-amount">{amount(recorded ?? drill.target, drill.unit)}</span>
-                        </span>
-                        <span className="drill-how">{drill.how}</span>
-                      </span>
-                      <span className="check" aria-hidden="true">{checked ? '✓' : ''}</span>
-                    </button>
-                  </li>
+                  <Row
+                    key={drill.id}
+                    name={drill.name}
+                    icon={drill.icon}
+                    how={drill.how}
+                    amount={amount(recorded ?? drill.target, drill.unit)}
+                    done={recorded !== undefined}
+                    onToggle={() => onChange(toggleDrill(state, dateKey, drill))}
+                    {...(drill.anim === undefined ? {} : { anim: drill.anim })}
+                  />
                 );
               })}
             </ul>
@@ -73,21 +118,13 @@ export function DayChecklist({ plan, state, dateKey, onChange }: Props) {
         </header>
         {game ? (
           <ul className="drills">
-            <li>
-              <button
-                type="button"
-                className={`drill${day.game === game.id ? ' is-done' : ''}`}
-                aria-pressed={day.game === game.id}
-                onClick={() => onChange(toggleGame(state, dateKey, game.id))}
-              >
-                <span className="drill-icon" aria-hidden="true">{game.icon}</span>
-                <span className="drill-text">
-                  <span className="drill-name">{game.name}</span>
-                  <span className="drill-how">{game.how}</span>
-                </span>
-                <span className="check" aria-hidden="true">{day.game === game.id ? '✓' : ''}</span>
-              </button>
-            </li>
+            <Row
+              name={game.name}
+              icon={game.icon}
+              how={game.how}
+              done={day.game === game.id}
+              onToggle={() => onChange(toggleGame(state, dateKey, game.id))}
+            />
           </ul>
         ) : (
           <p className="rest">今天没有安排游戏，自由玩或者休息。</p>
