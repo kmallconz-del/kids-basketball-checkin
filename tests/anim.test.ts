@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ANIMATIONS } from '../src/anim/animations';
-import { ARM, GROUND_TICK, LEG, SIZE, mirror, sample, solveFigure, solveLimb, type Animation, type Vec } from '../src/anim/engine';
+import { ANCHORS, ARM, GROUND_TICK, LEG, SIZE, anchorPoints, mirror, sample, solveFigure, solveLimb, type Animation, type Vec } from '../src/anim/engine';
 import { loadPlan } from '../src/plan';
 
 const dist = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -86,6 +86,16 @@ describe('mirror', () => {
     }
   });
 
+  it('关键姿势的标记也跟着左右对调', () => {
+    const right = ANIMATIONS.dribble_right!;
+    const left = ANIMATIONS.dribble_left!;
+    expect(right.steps![1]!.marks).toEqual([{ kind: 'ring', at: 'handR' }]);
+    expect(left.steps![1]!.marks).toEqual([{ kind: 'ring', at: 'handL' }]);
+    expect(left.steps![3]!.marks).toEqual([{ kind: 'ring', at: 'head' }, { kind: 'ring', at: 'handR' }]);
+    const arrow = mirror({ ...right, steps: [{ t: 0, marks: [{ kind: 'arrow', from: [10, 20], to: [30, 40] }] }] });
+    expect(arrow.steps![0]!.marks[0]).toEqual({ kind: 'arrow', from: [110, 20], to: [90, 40] });
+  });
+
   it('右手运球的球在画面右边，左手的在左边', () => {
     expect(sample(ANIMATIONS.dribble_right!, 0).ball[0]).toBeGreaterThan(SIZE / 2);
     expect(sample(ANIMATIONS.dribble_left!, 0).ball[0]).toBeLessThan(SIZE / 2);
@@ -93,6 +103,20 @@ describe('mirror', () => {
 });
 
 describe('动画数据', () => {
+  it('每个动作的要领条数和动画的关键姿势一样多', () => {
+    for (const block of plan.blocks) {
+      for (const drill of block.drills) {
+        const anim = ANIMATIONS[drill.anim!]!;
+        expect(anim.steps?.length, drill.id).toBe(drill.steps.length);
+      }
+    }
+  });
+
+  it('每个动画都被某个动作用到', () => {
+    const used = new Set(plan.blocks.flatMap((b) => b.drills.map((d) => d.anim)));
+    for (const name of Object.keys(ANIMATIONS)) expect(used.has(name), name).toBe(true);
+  });
+
   it('训练数据里每个动作都指定了动画，而且动画存在', () => {
     for (const block of plan.blocks) {
       for (const drill of block.drills) {
@@ -123,6 +147,29 @@ describe('动画数据', () => {
         // 地面滚动的距离必须是刻度间隔的整数倍，循环时才不会跳。
         const scrolled = (anim.frames.at(-1)!.ground ?? 0) - (anim.frames[0]!.ground ?? 0);
         expect(scrolled % GROUND_TICK).toBe(0);
+      });
+
+      it('关键姿势：时间在 0–1 之间，至少一个标记，标记都在画面里', () => {
+        expect(anim.steps?.length ?? 0).toBeGreaterThan(0);
+        for (const [i, step] of (anim.steps ?? []).entries()) {
+          expect(step.t, `step ${i}`).toBeGreaterThanOrEqual(0);
+          expect(step.t, `step ${i}`).toBeLessThan(1);
+          expect(step.marks.length, `step ${i}`).toBeGreaterThan(0);
+          const frame = sample(anim, step.t);
+          const points = anchorPoints(solveFigure(frame, anim.view), frame, anim.view);
+          const inside = (p: Vec) => p[0] >= 0 && p[0] <= SIZE && p[1] >= 0 && p[1] <= SIZE;
+          for (const mark of step.marks) {
+            if (mark.kind === 'arrow') {
+              expect(inside(mark.from) && inside(mark.to), `step ${i} arrow`).toBe(true);
+            } else if (mark.kind === 'gaze') {
+              expect(inside(mark.to), `step ${i} gaze`).toBe(true);
+            } else {
+              expect(ANCHORS).toContain(mark.at);
+              expect(inside(points[mark.at]), `step ${i} ${mark.at}`).toBe(true);
+            }
+            if (mark.kind === 'ring' && mark.at === 'ball') expect(frame.ballAlpha, `step ${i}`).toBeGreaterThan(0.5);
+          }
+        }
       });
 
       it('手脚的目标基本够得着，画出来的东西不出画面', () => {

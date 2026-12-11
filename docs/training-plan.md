@@ -17,18 +17,35 @@
 
 没有任何资料给出“在家每天练几分钟、每项做几次”的标准。下面的时长和次数是按上述原则定的起步值，不是官方数字，请按孩子状态调整。
 
-## 2. 每日训练（约 15 分钟）
+## 2. 每日训练（约 13 分钟）
+
+家长决定不做热身，只练下面的基础动作。
 
 | 环节 | 时长 | 动作（打卡项） | 起步数量 |
 |---|---|---|---|
-| 1. 热身 | 2 分钟 | 高抬腿、侧滑步、青蛙跳、单脚站立 | 四选二，各 20 秒 |
-| 2. 球感 | 3 分钟 | 拍打球、绕腰绕腿绕头、抛球拍手再接 | 每项 10 次 |
-| 3. 运球 | 4 分钟 | 原地右手、原地左手、走动运球 | 每手 20 下，走 2 个来回 |
-| 4. 传接球 | 3 分钟 | 胸前传球、击地传球（对墙或和家长） | 各 10 次 |
-| 5. 投篮 | 3 分钟 | 离筐 1–2 步“抛高高” | 10 球，只记出手数 |
-| 6. 今日游戏 | 可选 | 见第 3 节 | 玩到不想玩为止 |
+| 1. 球感 | 3 分钟 | 拍打球、绕腰绕腿绕头、抛球拍手再接 | 每项 10 次 |
+| 2. 运球 | 4 分钟 | 原地右手、原地左手、走动运球 | 每手 20 下，走 2 个来回 |
+| 3. 传接球 | 3 分钟 | 胸前传球、击地传球（对墙或和家长） | 各 10 次 |
+| 4. 投篮 | 3 分钟 | 离筐 1–2 步近距离投篮 | 10 球，只记出手数 |
+| 5. 今日游戏 | 可选 | 见第 3 节 | 玩到不想玩为止 |
 
 没有篮筐时，投篮改成对墙上的目标点投，或者向上抛给自己接。
+
+## 2.1 动作要领
+
+家长希望示范以规范姿势为主。每个动作的要领写在 YAML 的 `steps` 里，示范里一步一个关键姿势，用红圈指出要注意的地方。每个动作只列 2–4 条，避免一次讲太多。
+
+FIBA 的建议是 5–7 岁少做分解式的技术教学（见第 1 节），所以练的时候仍然以玩为主，要领当作提醒，不必每次都纠正。
+
+| 动作 | 要领 | 来源 |
+|---|---|---|
+| 运球 | 两脚分开、膝盖弯；用手指肚触球，不用手心；抬头看前面；不运球的手抬起来护球 | Breakthrough Basketball、TeamSnap、St. Paul 运球讲义 |
+| 运球 | 球拍低一点，别高过腰 | 来源说的是“球离地越近越好控制”；“别高过腰”是按这个意思写的说法 |
+| 胸前传球 | 双手拿球、手指在球的两边，球放在胸前；往对方迈一步；手臂伸直推出，推完大拇指朝下；对准对方胸口 | Breakthrough Basketball、TeamSnap、ASEP（Human Kinetics） |
+| 击地传球 | 拿球和胸前传球一样；迈一步；球落在大约三分之二远的地方，弹起来到对方手里 | Owatonna 青少年教练要点、UVic 传球讲义、Human Kinetics |
+| 投篮 | 两脚分开站稳、膝盖弯；眼睛看篮筐；投篮的手托在球下面，另一只手扶在旁边；投完手腕往下压 | BEEF 投篮法（Basketball For Coaches）、Breakthrough Basketball |
+| 投篮 | 把球高高地投出去 | FIBA WABC 手册（让孩子把球抛高，自然形成高出手点） |
+| 球感（绕球、拍球、抛接） | 用手指控球；抬头不看球 | Breakthrough Basketball 运球讲义、Jr. NBA 教案 |
 
 ## 3. 今日游戏轮换
 
@@ -70,4 +87,13 @@
 - Brewster 5–6 教练指南：https://brewsterma.myrec.com/documents/56_coaches_guide.pdf
 - YMCA U-6 教案：https://documents.ymcacharlotte.org/m/595e6873ecd5b56a/original/Youth-Basketball-Practice-Plans-U-6-Division.pdf
 - Special Olympics Alaska 训练手册（红灯绿灯急停版）：https://specialolympicsalaska.org/wp-content/uploads/2024/04/Basketball-Drills-for-Skills-Development.pdf
+- Breakthrough Basketball，运球教学：https://www.breakthroughbasketball.com/coaching/youth-lessons-offense-dribbling
+- Breakthrough Basketball，传球要领：https://www.breakthroughbasketball.com/fundamentals/passing
+- TeamSnap，Dribbling for Beginners：https://teamsnap.com/community/skills-drills/basketball/ball-control/609-dribbling-for-beginners
+- TeamSnap，Line, Chest and Bounce Passes：https://teamsnap.com/community/skills-drills/basketball/passing/551-line-chest-and-bounce-passes
+- St. Paul 运球讲义：https://www.stpaul.gov/sites/default/files/Media%20Root/Parks%20%26%20Recreation/Muni%20Basketball%20dribbling.pdf
+- Owatonna 3–6 年级教练要点：https://www.owatonna.gov/DocumentCenter/View/12004/Youth-Basketball-3rd-6th-Grade-Coaching-Points
+- UVic 击地传球练习：https://web.uvic.ca/~thopper/Unitplan452/invasion2000/JoeAmanda/Gametasks/Lesson1/bouncedrill.html
+- Human Kinetics，Stationary partner passing（ASEP）：https://us.humankinetics.com/blogs/excerpt/stationary-partner-passing
+- Basketball For Coaches，BEEF 投篮法：https://www.basketballforcoaches.com/?p=8762
 - WHO 身体活动建议：https://www.emro.who.int/health-education/physical-activity/recommended-levels-of-physical-activity-for-health.html

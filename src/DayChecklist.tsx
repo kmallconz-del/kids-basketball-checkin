@@ -18,6 +18,7 @@ interface RowProps {
   name: string;
   icon: string;
   how: string;
+  steps?: string[];
   anim?: string;
   amount?: string;
   done: boolean;
@@ -25,14 +26,14 @@ interface RowProps {
 }
 
 /** 一行动作：左边的小图点开看示范，右边整块点一下打卡。 */
-function Row({ name, icon, how, anim, amount: amountText, done, onToggle }: RowProps) {
+function Row({ name, icon, how, steps = [], anim, amount: amountText, done, onToggle }: RowProps) {
   const [showDemo, setShowDemo] = useState(false);
   const animation = anim ? ANIMATIONS[anim] : undefined;
   return (
     <li className={`drill${done ? ' is-done' : ''}`}>
       <button type="button" className="drill-demo" aria-label={`看${name}怎么做`} onClick={() => setShowDemo(true)}>
         {animation ? (
-          <Figure anim={animation} playing={false} className="drill-figure" />
+          <Figure anim={animation} t={animation.steps?.[0]?.t ?? animation.poster ?? 0} className="drill-figure" />
         ) : (
           <span className="drill-emoji" aria-hidden="true">{icon}</span>
         )}
@@ -53,6 +54,7 @@ function Row({ name, icon, how, anim, amount: amountText, done, onToggle }: RowP
           name={name}
           icon={icon}
           how={how}
+          steps={steps}
           done={done}
           onToggle={onToggle}
           onClose={() => setShowDemo(false)}
@@ -98,6 +100,7 @@ export function DayChecklist({ plan, state, dateKey, onChange }: Props) {
                     name={drill.name}
                     icon={drill.icon}
                     how={drill.how}
+                    steps={drill.steps}
                     amount={amount(recorded ?? drill.target, drill.unit)}
                     done={recorded !== undefined}
                     onToggle={() => onChange(toggleDrill(state, dateKey, drill))}

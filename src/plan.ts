@@ -20,6 +20,8 @@ export interface Drill {
   how: string;
   /** 示范动画的名字（见 src/anim/animations.ts）；不写就只显示图标。 */
   anim?: string;
+  /** 动作要领，示范里一步一步显示。 */
+  steps: string[];
 }
 
 export interface Block {
@@ -118,6 +120,10 @@ export function loadPlan(raw: string): Plan {
         targets,
         how: str(d.how, `${id}.how`),
         ...(d.anim === undefined ? {} : { anim: str(d.anim, `${id}.anim`) }),
+        steps:
+          d.steps === undefined
+            ? []
+            : list(d.steps as unknown, `${id}.steps`).map((x, si) => str(x, `${id}.steps[${si}]`)),
       };
     });
     const pick = b.pick === undefined ? undefined : posInt(b.pick, `${blockId}.pick`);

@@ -43,6 +43,32 @@ export interface Keyframe extends Pose {
   ballEase?: Ease;
 }
 
+/** 标记可以贴在身体的这些位置上，跟着身体动。 */
+export const ANCHORS = [
+  'head', 'eyes', 'hip', 'ball',
+  'handL', 'handR', 'elbowL', 'elbowR', 'kneeL', 'kneeR', 'footL', 'footR',
+] as const;
+export type Anchor = (typeof ANCHORS)[number];
+
+/**
+ * 示范里用来指出“看这里”的标记：
+ * ring  在身体某个位置画一个圈；
+ * level 在某个位置的高度画一条横线，带一个小字标签（比如“腰”）；
+ * arrow 在画面上画一个箭头，表示往哪边动；
+ * gaze  从眼睛画一条虚线到某个点，表示眼睛看哪里。
+ */
+export type Mark =
+  | { kind: 'ring'; at: Anchor }
+  | { kind: 'level'; at: Anchor; label: string }
+  | { kind: 'arrow'; from: Vec; to: Vec }
+  | { kind: 'gaze'; to: Vec };
+
+/** 一步动作要领对应的关键姿势：停在动画的 t 时刻，画上这些标记。 */
+export interface Step {
+  t: number;
+  marks: Mark[];
+}
+
 export interface Animation {
   view: View;
   /** 一个循环多少毫秒。 */
@@ -51,6 +77,8 @@ export interface Animation {
   /** 不播放时显示哪一刻的画面（0–1）。 */
   poster?: number;
   frames: Keyframe[];
+  /** 和训练数据里的 steps 一一对应。 */
+  steps?: Step[];
 }
 
 /** 插值之后、所有值都填齐的一帧。 */
@@ -198,12 +226,59 @@ export function solveFigure(frame: Frame, view: View): FigureShape {
   };
 }
 
+/** 身体上各个标记位置的坐标。 */
+export function anchorPoints(fig: FigureShape, frame: Frame, view: View): Record<Anchor, Vec> {
+  return {
+    head: fig.head,
+    eyes: view === 'side' ? [fig.head[0] + 4, fig.head[1] - 1] : [fig.head[0], fig.head[1] - 1],
+    hip: fig.hip,
+    ball: frame.ball,
+    handL: fig.armL.end,
+    handR: fig.armR.end,
+    elbowL: fig.armL.joint,
+    elbowR: fig.armR.joint,
+    kneeL: fig.legL.joint,
+    kneeR: fig.legR.joint,
+    footL: fig.legL.end,
+    footR: fig.legR.end,
+  };
+}
+
+const SWAP: Record<Anchor, Anchor> = {
+  head: 'head',
+  eyes: 'eyes',
+  hip: 'hip',
+  ball: 'ball',
+  handL: 'handR',
+  handR: 'handL',
+  elbowL: 'elbowR',
+  elbowR: 'elbowL',
+  kneeL: 'kneeR',
+  kneeR: 'kneeL',
+  footL: 'footR',
+  footR: 'footL',
+};
+
+function mirrorMark(mark: Mark, flip: (v: Vec) => Vec): Mark {
+  switch (mark.kind) {
+    case 'ring':
+      return { kind: 'ring', at: SWAP[mark.at] };
+    case 'level':
+      return { kind: 'level', at: SWAP[mark.at], label: mark.label };
+    case 'arrow':
+      return { kind: 'arrow', from: flip(mark.from), to: flip(mark.to) };
+    case 'gaze':
+      return { kind: 'gaze', to: flip(mark.to) };
+  }
+}
+
 /** 左右镜像：用来从“右手”的动画得到“左手”的。 */
 export function mirror(anim: Animation): Animation {
   const flip = (v: Vec): Vec => [SIZE - v[0], v[1]];
   const def = DEFAULT_BEND[anim.view];
   return {
     ...anim,
+    ...(anim.steps ? { steps: anim.steps.map((st) => ({ t: st.t, marks: st.marks.map((m) => mirrorMark(m, flip)) })) } : {}),
     frames: anim.frames.map((f) => {
       const bend = { ...def, ...f.bend };
       return {
