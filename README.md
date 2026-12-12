@@ -9,7 +9,7 @@
 ## 功能
 
 - **今天**：按环节列出当天的动作和目标数量，点一下打卡，再点一下取消。
-- **动作示范**：每个动作配一个小人动画和一句说明，点动作左边的小图看大图示范。
+- **动作示范**：点动作左边的小图，按动作要领一步一步看规范姿势，红圈指出要注意的地方；也能连起来慢放，或者让手机把这一步念出来。
 - **这一周**：周一到周日 7 格，练过的那天亮起；一周练满目标天数拿一张贴纸。
 - **家长**：切换训练级别（1–3 级），按月查看记录，点某一天可以补记或修改。
 
@@ -50,9 +50,9 @@ https://kmallconz-del.github.io/kids-basketball-checkin/
 
 ## 改示范动画
 
-动画在 [src/anim/animations.ts](src/anim/animations.ts) 里，每个动画是几个关键帧：写出髋、手、脚和球的位置，肘和膝由程序算出来。动作在 YAML 里用 `anim` 字段指定用哪个动画，不写就只显示图标。
+动画在 [src/anim/animations.ts](src/anim/animations.ts) 里，每个动画是几个关键帧：写出髋、手、脚和球的位置，肘和膝由程序算出来。`steps` 是关键姿势：停在哪一刻、画哪些标记（红圈、横线、箭头、视线）。动作在 YAML 里用 `anim` 字段指定用哪个动画，`steps` 写每一步的要领文字，两边条数要一样多。
 
-`npm run dev` 之后打开 `/gallery.html` 可以一页看到全部动画，加 `?frames` 看定格画面。这个页面只在开发时有，不会打进 `dist/`。
+`npm run dev` 之后打开 `/gallery.html` 可以一页看到全部关键姿势和要领文字，加 `?frames` 看定格画面，加 `?play` 看循环播放。这个页面只在开发时有，不会打进 `dist/`。
 
 ## 代码结构
 
@@ -64,6 +64,7 @@ https://kmallconz-del.github.io/kids-basketball-checkin/
 | `src/storage.ts` | 读写浏览器本地存储 |
 | `src/anim/engine.ts` | 示范动画的计算：关键帧插值、由手脚位置算出肘和膝 |
 | `src/anim/animations.ts` | 每个动作的动画数据 |
-| `src/anim/Figure.tsx` | 把一帧画成小人 |
+| `src/anim/Figure.tsx` | 把一帧画成小人，并画上标记 |
+| `src/speech.ts` | 用手机自带的语音念要领 |
 | `src/*Page.tsx`、`src/DayChecklist.tsx`、`src/DrillDemo.tsx` | 三个页面、共用的打卡清单、示范弹窗 |
 | `tests/` | 日期、训练数据、打卡记录、动画计算的单元测试 |

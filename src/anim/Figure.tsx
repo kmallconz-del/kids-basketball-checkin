@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import {
-  BALL_R, GROUND, GROUND_TICK, HEAD_R, SIZE, sample, solveFigure,
-  type Animation, type LimbShape, type Vec,
+  BALL_R, GROUND, GROUND_TICK, HEAD_R, SIZE, anchorPoints, sample, solveFigure,
+  type Anchor, type Animation, type LimbShape, type Mark, type Vec,
 } from './engine';
 
 const INK = '#3b2412';
@@ -9,9 +8,28 @@ const FAR = '#b9977b';
 const SHIRT = '#2f7fe0';
 const SKIN = '#ffd9b5';
 const BALL = '#f97316';
+/** 标记的颜色：和球、衣服都分得开。 */
+export const MARK = '#e11d48';
+
+const RING_R: Record<Anchor, number> = {
+  head: HEAD_R + 4,
+  eyes: 6,
+  hip: 8,
+  ball: BALL_R + 4,
+  handL: 6.5,
+  handR: 6.5,
+  elbowL: 6,
+  elbowR: 6,
+  kneeL: 6.5,
+  kneeR: 6.5,
+  footL: 7,
+  footR: 7,
+};
+
+const f1 = (n: number) => n.toFixed(1);
 
 const path = (l: LimbShape) =>
-  `M${l.root[0].toFixed(1)} ${l.root[1].toFixed(1)} L${l.joint[0].toFixed(1)} ${l.joint[1].toFixed(1)} L${l.end[0].toFixed(1)} ${l.end[1].toFixed(1)}`;
+  `M${f1(l.root[0])} ${f1(l.root[1])} L${f1(l.joint[0])} ${f1(l.joint[1])} L${f1(l.end[0])} ${f1(l.end[1])}`;
 
 function Limb({ shape, color }: { shape: LimbShape; color: string }) {
   return <path d={path(shape)} fill="none" stroke={color} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />;
@@ -26,7 +44,7 @@ function Shoe({ at, color, side }: { at: Vec; color: string; side: boolean }) {
 }
 
 function Hand({ at }: { at: Vec }) {
-  return <circle cx={at[0]} cy={at[1]} r={3.2} fill={SKIN} stroke={INK} strokeWidth={1.4} />;
+  return <circle cx={at[0]} cy={at[1]} r={3.6} fill={SKIN} stroke={INK} strokeWidth={1.4} />;
 }
 
 function Ball({ at, alpha }: { at: Vec; alpha: number }) {
@@ -68,32 +86,67 @@ function Scene({ kind }: { kind: Animation['scene'] }) {
   return null;
 }
 
+/** 箭头的头：在 to 处画一个张开的“>”。 */
+function arrowHead(from: Vec, to: Vec, size = 5): string {
+  const a = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  const p = (d: number): string => `${f1(to[0] - size * Math.cos(a + d))} ${f1(to[1] - size * Math.sin(a + d))}`;
+  return `M${p(0.5)} L${f1(to[0])} ${f1(to[1])} L${p(-0.5)}`;
+}
+
+function Marks({ marks, points }: { marks: Mark[]; points: Record<Anchor, Vec> }) {
+  return (
+    <g className="marks" fill="none" stroke={MARK} strokeLinecap="round" strokeLinejoin="round">
+      {marks.map((m, i) => {
+        switch (m.kind) {
+          case 'ring': {
+            const [x, y] = points[m.at];
+            return <circle key={i} className="mark-ring" cx={f1(x)} cy={f1(y)} r={RING_R[m.at]} strokeWidth={2.2} strokeDasharray="3.2 2.2" />;
+          }
+          case 'level': {
+            const y = points[m.at][1];
+            return (
+              <g key={i}>
+                <path d={`M4 ${f1(y)} H116`} strokeWidth={1.6} strokeDasharray="4 3" />
+                <rect x={4} y={y - 9.5} width={11} height={8} rx={2} fill={MARK} stroke="none" />
+                <text x={9.5} y={y - 3.2} fill="#fff" stroke="none" fontSize={6} fontWeight={700} textAnchor="middle">
+                  {m.label}
+                </text>
+              </g>
+            );
+          }
+          case 'arrow':
+            return (
+              <g key={i} strokeWidth={2.2}>
+                <path d={`M${f1(m.from[0])} ${f1(m.from[1])} L${f1(m.to[0])} ${f1(m.to[1])}`} />
+                <path d={arrowHead(m.from, m.to)} />
+              </g>
+            );
+          case 'gaze': {
+            const from = points.eyes;
+            return (
+              <g key={i} strokeWidth={1.8}>
+                <path d={`M${f1(from[0])} ${f1(from[1])} L${f1(m.to[0])} ${f1(m.to[1])}`} strokeDasharray="1.5 3.2" />
+                <path d={arrowHead(from, m.to, 4)} />
+              </g>
+            );
+          }
+        }
+      })}
+    </g>
+  );
+}
+
 interface Props {
   anim: Animation;
-  /** true 时循环播放；false 时停在封面那一刻。 */
-  playing: boolean;
+  /** 画动画在哪一刻（0–1）。 */
+  t: number;
+  /** 要画的标记，跟着身体位置走。 */
+  marks?: Mark[];
   className?: string;
 }
 
 /** 画一个做动作的小人。 */
-export function Figure({ anim, playing, className }: Props) {
-  const [t, setT] = useState(anim.poster ?? 0);
-
-  useEffect(() => {
-    if (!playing) {
-      setT(anim.poster ?? 0);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      setT(((now - start) / anim.duration) % 1);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [anim, playing]);
-
+export function Figure({ anim, t, marks = [], className }: Props) {
   const frame = sample(anim, t);
   const fig = solveFigure(frame, anim.view);
   const side = anim.view === 'side';
@@ -150,6 +203,8 @@ export function Figure({ anim, playing, className }: Props) {
       {!frame.ballBehind && !side && ball}
       <Hand at={fig.armL.end} />
       <Hand at={fig.armR.end} />
+
+      {marks.length > 0 && <Marks marks={marks} points={anchorPoints(fig, frame, anim.view)} />}
     </svg>
   );
 }

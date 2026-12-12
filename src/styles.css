@@ -559,8 +559,8 @@ ol {
 
 /* 大图示范 */
 .demo {
-  width: min(92vw, 440px);
-  max-height: 92dvh;
+  width: min(94vw, 460px);
+  max-height: 94dvh;
   padding: 0;
   border: 0;
   border-radius: 28px;
@@ -575,15 +575,29 @@ ol {
 
 .demo-body {
   display: grid;
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px;
+}
+
+.demo-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 24px;
+  padding: 2px 4px 0;
+}
+
+.demo-name .drill-amount {
+  font-size: 16px;
+  padding: 3px 12px;
 }
 
 .demo-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  max-height: 46dvh;
+  max-height: 40dvh;
   display: grid;
   place-items: center;
   padding: 0;
@@ -604,52 +618,94 @@ ol {
   cursor: default;
 }
 
-.demo-play {
+.mark-ring {
+  animation: ring-pulse 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.demo-step {
+  position: relative;
+  padding: 12px 56px 12px 14px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid #fecdd3;
+  min-height: 84px;
+}
+
+.demo-step-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #be123c;
+  margin-bottom: 2px;
+}
+
+.demo-step-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.demo-step-no {
+  color: #e11d48;
+  margin-right: 4px;
+}
+
+.demo-speak {
   position: absolute;
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  padding-left: 6px;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(249, 115, 22, 0.92);
-  color: #fff;
-  font-size: 30px;
+  border: 2px solid var(--line);
+  background: #fffaf3;
+  font-size: 20px;
+  cursor: pointer;
 }
 
-.demo-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  font-size: 26px;
+.demo-nav {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 8px;
+}
+
+.demo-nav button {
+  min-height: 52px;
   padding: 0 4px;
+  white-space: nowrap;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
 }
 
-.demo-name .drill-amount {
-  font-size: 17px;
-  padding: 3px 12px;
+.demo-nav button.is-on {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange-deep);
 }
 
-.demo-how {
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  padding: 0 4px;
+.demo-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .demo-actions {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  margin-top: 4px;
 }
 
 .demo-done,
 .demo-close {
-  min-height: 60px;
+  min-height: 56px;
   border-radius: 18px;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -666,7 +722,7 @@ ol {
   color: var(--ink-soft);
   border: 2px solid var(--line);
   box-shadow: none;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .demo-done:active {
@@ -679,6 +735,43 @@ ol {
   border: 2px solid var(--line);
   background: #fff;
   color: var(--ink-soft);
+}
+
+/* 小屏手机：弹窗里的东西收紧一点，按钮不换行，“做完了”不被挤出屏幕 */
+@media (max-width: 360px), (max-height: 680px) {
+  .demo-body {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .demo-name {
+    font-size: 20px;
+  }
+
+  .demo-stage {
+    max-height: 30dvh;
+  }
+
+  .demo-step {
+    min-height: 0;
+    padding: 8px 50px 8px 12px;
+  }
+
+  .demo-step-text {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .demo-nav button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+
+  .demo-done,
+  .demo-close {
+    min-height: 50px;
+    font-size: 17px;
+  }
 }
 
 /* 底部导航 */
@@ -734,6 +827,11 @@ ol {
   0% { transform: scale(0.5); }
   70% { transform: scale(1.18); }
   100% { transform: scale(1); }
+}
+
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
 }
 
 @keyframes bounce {

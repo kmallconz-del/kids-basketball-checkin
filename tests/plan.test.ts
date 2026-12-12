@@ -8,8 +8,8 @@ const plan = loadPlan(raw);
 describe('仓库里的 training-plan.yaml', () => {
   it('能通过校验，结构符合设计', () => {
     expect(plan.levels.map((l) => l.level)).toEqual([1, 2, 3]);
-    expect(plan.blocks.map((b) => b.id)).toEqual(['warmup', 'ball_feel', 'dribble', 'pass', 'shoot']);
-    expect(plan.blocks.reduce((sum, b) => sum + b.minutes, 0)).toBe(15);
+    expect(plan.blocks.map((b) => b.id)).toEqual(['ball_feel', 'dribble', 'pass', 'shoot']);
+    expect(plan.blocks.reduce((sum, b) => sum + b.minutes, 0)).toBe(13);
     expect(plan.weeklyGoalDays).toBe(5);
   });
 
@@ -17,8 +17,8 @@ describe('仓库里的 training-plan.yaml', () => {
     const ids = (level: number) => blocksForLevel(plan, level).flatMap((b) => b.drills.map((d) => d.id));
     expect(ids(1)).not.toContain('dribble.crossover');
     expect(ids(2)).toContain('dribble.crossover');
-    expect(ids(1).length).toBe(13);
-    expect(ids(2).length).toBe(14);
+    expect(ids(1).length).toBe(9);
+    expect(ids(2).length).toBe(10);
   });
 
   it('目标数量随级别取值', () => {
@@ -28,10 +28,17 @@ describe('仓库里的 training-plan.yaml', () => {
     expect(dribble(2).target).toBe(30);
   });
 
-  it('热身四选二，其他环节全部都要做', () => {
-    const blocks = blocksForLevel(plan, 1);
-    expect(blocks.find((b) => b.id === 'warmup')!.required).toBe(2);
-    expect(blocks.find((b) => b.id === 'ball_feel')!.required).toBe(3);
+  it('没有热身；每个环节的动作都要做完', () => {
+    expect(plan.blocks.some((b) => b.id === 'warmup')).toBe(false);
+    for (const block of blocksForLevel(plan, 1)) expect(block.required).toBe(block.drills.length);
+  });
+
+  it('每个动作都有动作要领', () => {
+    for (const block of plan.blocks) {
+      for (const drill of block.drills) expect(drill.steps.length, drill.id).toBeGreaterThan(0);
+    }
+    const shoot = plan.blocks.find((b) => b.id === 'shoot')!.drills[0]!;
+    expect(shoot.steps[1]).toBe('投篮的手托在球下面，另一只手扶在球旁边。');
   });
 
   it('按星期轮换游戏，周末没有', () => {
@@ -54,7 +61,7 @@ describe('loadPlan 的校验', () => {
   };
 
   it('id 重复时报错', () => {
-    expect(() => loadPlan(edit('id: warmup.side_slide', 'id: warmup.high_knees'))).toThrow(/id 重复/);
+    expect(() => loadPlan(edit('id: dribble.left_still', 'id: dribble.right_still'))).toThrow(/id 重复/);
   });
 
   it('targets 个数和 levels 不一致时报错', () => {
@@ -67,6 +74,10 @@ describe('loadPlan 的校验', () => {
 
   it('unit 不认识时报错', () => {
     expect(() => loadPlan(edit('unit: laps', 'unit: miles'))).toThrow(/unit/);
+  });
+
+  it('动作要领有空的一条时报错', () => {
+    expect(() => loadPlan(edit('          - 往前迈一步。', "          - ''"))).toThrow(/steps/);
   });
 
   it('空文件报错', () => {
@@ -89,6 +100,6 @@ describe('blocksForDay', () => {
     ]);
     expect(dribble.drills.at(-1)!.target).toBe(10);
     expect(dribble.required).toBe(3);
-    expect(ids(blocks).length).toBe(14);
+    expect(ids(blocks).length).toBe(10);
   });
 });

@@ -1,8 +1,9 @@
 // 每个动作的示范动画。坐标含义见 engine.ts；正面的小人站在 x = 60。
 // 左右手的动画按“照镜子”来画：右手的球在画面右边，孩子跟着镜子里的小人做就对了。
+// steps 是关键姿势，和 data/training-plan.yaml 里同一个动作的 steps 一一对应。
 import { mirror, type Animation, type Pose } from './engine';
 
-/** 正面站立：双手自然下垂，球先放在画面外。 */
+/** 正面站立：双手自然下垂。 */
 const FRONT: Pose = {
   hip: [60, 70],
   handL: [47, 68],
@@ -14,59 +15,6 @@ const FRONT: Pose = {
 
 /** 手举过头时，手肘朝外。 */
 const ELBOWS_OUT_UP = { armL: 1, armR: -1 };
-/** 手臂向两边平伸时，手肘朝下。 */
-const ARMS_OUT = { armL: 1, armR: -1 };
-
-const highKnees: Animation = {
-  view: 'side',
-  duration: 800,
-  frames: [
-    { t: 0, hip: [56, 69], lean: 4, footR: [73, 85], footL: [55, 106], handL: [72, 53], handR: [43, 60], ball: [0, 0], ballAlpha: 0 },
-    { t: 0.5, hip: [56, 69], lean: 4, footL: [73, 85], footR: [55, 106], handR: [72, 53], handL: [43, 60], ball: [0, 0], ballAlpha: 0 },
-    { t: 1, hip: [56, 69], lean: 4, footR: [73, 85], footL: [55, 106], handL: [72, 53], handR: [43, 60], ball: [0, 0], ballAlpha: 0 },
-  ],
-};
-
-const sideSlide: Animation = {
-  view: 'front',
-  duration: 1600,
-  frames: [
-    { t: 0, hip: [52, 80], footL: [40, 106], footR: [62, 106], handL: [30, 66], handR: [74, 66], ball: [0, 0], ballAlpha: 0 },
-    { t: 0.25, hip: [58, 80], footL: [40, 106], footR: [76, 106], handL: [36, 66], handR: [80, 66], ball: [0, 0], ballAlpha: 0 },
-    { t: 0.5, hip: [68, 80], footL: [56, 106], footR: [78, 106], handL: [46, 66], handR: [90, 66], ball: [0, 0], ballAlpha: 0 },
-    { t: 0.75, hip: [60, 80], footL: [40, 106], footR: [78, 106], handL: [38, 66], handR: [82, 66], ball: [0, 0], ballAlpha: 0 },
-    { t: 1, hip: [52, 80], footL: [40, 106], footR: [62, 106], handL: [30, 66], handR: [74, 66], ball: [0, 0], ballAlpha: 0 },
-  ],
-};
-
-const frogCrouch: Pose = {
-  hip: [50, 90], lean: 30, footL: [46, 106], footR: [52, 106], handL: [61, 93], handR: [65, 93], ball: [0, 0], ballAlpha: 0,
-};
-const frogJump: Animation = {
-  view: 'side',
-  duration: 1500,
-  frames: [
-    { t: 0, ...frogCrouch, ground: 0 },
-    { t: 0.2, ...frogCrouch, ground: 0 },
-    {
-      t: 0.5, ease: 'out', hip: [52, 56], lean: 8, footL: [42, 84], footR: [48, 88],
-      handL: [70, 15], handR: [73, 17], ball: [0, 0], ballAlpha: 0, ground: 22, bend: { armL: -1, armR: -1 },
-    },
-    { t: 0.8, ease: 'in', ...frogCrouch, ground: 40 },
-    { t: 1, ...frogCrouch, ground: 40 },
-  ],
-};
-
-const oneLegBase: Pose = { ...FRONT, footL: [59, 106], footR: [73, 86], ball: [0, 0], ballAlpha: 0, bend: ARMS_OUT };
-const oneLeg: Animation = {
-  view: 'front',
-  duration: 2400,
-  frames: [
-    { t: 0, ...oneLegBase, lean: -3, handL: [27, 42], handR: [89, 52] },
-    { t: 0.5, ...oneLegBase, lean: 3, handL: [31, 52], handR: [93, 42] },
-    { t: 1, ...oneLegBase, lean: -3, handL: [27, 42], handR: [89, 52] },
-  ],
-};
 
 const slaps: Animation = {
   view: 'front',
@@ -77,6 +25,10 @@ const slaps: Animation = {
     { t: 0.5, ...FRONT, handL: [51, 58], handR: [69, 58], ball: [61, 58], ease: 'in' },
     { t: 0.75, ...FRONT, handL: [38, 54], handR: [69, 58], ball: [61, 58], ease: 'out' },
     { t: 1, ...FRONT, handL: [51, 58], handR: [69, 58], ball: [60, 58], ease: 'in' },
+  ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'handL' }, { kind: 'ring', at: 'handR' }] },
+    { t: 0.25, marks: [{ kind: 'ring', at: 'handR' }, { kind: 'arrow', from: [92, 70], to: [72, 63] }] },
   ],
 };
 
@@ -90,6 +42,11 @@ const wraps: Animation = {
     { t: 0.5, ...FRONT, handL: [50, 68], handR: [70, 68], ball: [60, 67], ballBehind: true, ease: 'linear' },
     { t: 0.75, ...FRONT, handL: [45, 68], handR: [57, 69], ball: [42, 68], ease: 'linear' },
     { t: 1, ...FRONT, handL: [54, 69], handR: [66, 69], ball: [60, 69], ease: 'linear' },
+  ],
+  steps: [
+    { t: 0.75, marks: [{ kind: 'ring', at: 'ball' }, { kind: 'arrow', from: [40, 84], to: [56, 86] }] },
+    { t: 0.25, marks: [{ kind: 'ring', at: 'ball' }, { kind: 'arrow', from: [92, 82], to: [72, 82] }] },
+    { t: 0.25, marks: [{ kind: 'ring', at: 'head' }] },
   ],
 };
 
@@ -106,16 +63,28 @@ const tossClap: Animation = {
     { t: 0.85, ...FRONT, handL: [52, 50], handR: [68, 50], ball: [60, 48], ballEase: 'linear' },
     { t: 1, ...FRONT, handL: [52, 58], handR: [68, 58], ball: [60, 56] },
   ],
+  steps: [
+    { t: 0.2, marks: [{ kind: 'ring', at: 'ball' }, { kind: 'arrow', from: [82, 44], to: [82, 16] }] },
+    { t: 0.45, marks: [{ kind: 'ring', at: 'handR' }] },
+    { t: 0.85, marks: [{ kind: 'ring', at: 'handL' }, { kind: 'ring', at: 'handR' }] },
+  ],
 };
 
-const dribbleStance: Pose = { ...FRONT, hip: [60, 74], footL: [50, 106], footR: [70, 106], handL: [40, 64] };
+/** 运球的站姿：两脚分开，屁股往下坐，不运球的手抬起来护球。 */
+const dribbleStance: Pose = { ...FRONT, hip: [60, 80], footL: [46, 106], footR: [74, 106], handL: [38, 64] };
 const dribbleRight: Animation = {
   view: 'front',
   duration: 700,
   frames: [
-    { t: 0, ...dribbleStance, handR: [80, 62], ball: [80, 71] },
-    { t: 0.5, ...dribbleStance, handR: [79, 71], ball: [80, 98], ballEase: 'in' },
-    { t: 1, ...dribbleStance, handR: [80, 62], ball: [80, 71], ballEase: 'out' },
+    { t: 0, ...dribbleStance, handR: [80, 76], ball: [80, 85] },
+    { t: 0.5, ...dribbleStance, handR: [78, 78], ball: [80, 98], ballEase: 'in' },
+    { t: 1, ...dribbleStance, handR: [80, 76], ball: [80, 85], ballEase: 'out' },
+  ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'kneeL' }, { kind: 'ring', at: 'kneeR' }] },
+    { t: 0, marks: [{ kind: 'ring', at: 'handR' }] },
+    { t: 0, marks: [{ kind: 'level', at: 'hip', label: '腰' }] },
+    { t: 0, marks: [{ kind: 'ring', at: 'head' }, { kind: 'ring', at: 'handL' }] },
   ],
 };
 
@@ -131,18 +100,35 @@ const dribbleMoving: Animation = {
     { t: 0.75, ...walkB, hip: [54, 70], footR: [54, 98], footL: [55, 106], handR: [68, 68], handL: [53, 68], ball: [72, 98], ground: 30, ease: 'linear', ballEase: 'in' },
     { t: 1, ...walkA, ground: 40, ease: 'linear', ballEase: 'out' },
   ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'ball' }] },
+    { t: 0.1, marks: [{ kind: 'ring', at: 'handR' }, { kind: 'arrow', from: [80, 66], to: [88, 86] }] },
+    { t: 0, marks: [{ kind: 'gaze', to: [116, 33] }] },
+  ],
 };
 
-const crossStance: Pose = { ...FRONT, hip: [60, 74], footL: [48, 106], footR: [72, 106] };
+const crossStance: Pose = { ...FRONT, hip: [60, 80], footL: [46, 106], footR: [74, 106] };
 const crossover: Animation = {
   view: 'front',
   duration: 1100,
   frames: [
-    { t: 0, ...crossStance, handR: [80, 62], handL: [40, 66], ball: [80, 71] },
-    { t: 0.25, ...crossStance, handR: [78, 68], handL: [40, 64], ball: [60, 98], ballEase: 'in' },
-    { t: 0.5, ...crossStance, handR: [80, 66], handL: [40, 62], ball: [40, 71], ballEase: 'out' },
-    { t: 0.75, ...crossStance, handR: [80, 64], handL: [42, 68], ball: [60, 98], ballEase: 'in' },
-    { t: 1, ...crossStance, handR: [80, 62], handL: [40, 66], ball: [80, 71], ballEase: 'out' },
+    { t: 0, ...crossStance, handR: [80, 76], handL: [40, 72], ball: [80, 85] },
+    { t: 0.25, ...crossStance, handR: [78, 78], handL: [40, 74], ball: [60, 98], ballEase: 'in' },
+    { t: 0.5, ...crossStance, handR: [80, 72], handL: [40, 76], ball: [40, 85], ballEase: 'out' },
+    { t: 0.75, ...crossStance, handR: [80, 74], handL: [42, 78], ball: [60, 98], ballEase: 'in' },
+    { t: 1, ...crossStance, handR: [80, 76], handL: [40, 72], ball: [80, 85], ballEase: 'out' },
+  ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'kneeL' }, { kind: 'ring', at: 'kneeR' }, { kind: 'level', at: 'hip', label: '腰' }] },
+    {
+      t: 0.25,
+      marks: [
+        { kind: 'ring', at: 'ball' },
+        { kind: 'arrow', from: [82, 84], to: [68, 100] },
+        { kind: 'arrow', from: [52, 100], to: [38, 84] },
+      ],
+    },
+    { t: 0.5, marks: [{ kind: 'ring', at: 'handL' }] },
   ],
 };
 
@@ -160,6 +146,11 @@ const chestPass: Animation = {
     { t: 0.8, ...passHold, hip: [36, 71], handL: [50, 52], handR: [50, 52], ball: [56, 52], ballEase: 'linear' },
     { t: 1, ...passHold },
   ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'ball' }] },
+    { t: 0.15, marks: [{ kind: 'ring', at: 'footR' }, { kind: 'arrow', from: [36, 114], to: [52, 114] }] },
+    { t: 0.3, marks: [{ kind: 'ring', at: 'handR' }, { kind: 'arrow', from: [72, 40], to: [104, 40] }] },
+  ],
 };
 
 const bounceHold: Pose = { ...passHold, handL: [44, 56], handR: [44, 56], ball: [50, 56] };
@@ -172,42 +163,60 @@ const bouncePass: Animation = {
   frames: [
     { t: 0, ...bounceHold },
     { t: 0.15, ...bounceStep, ease: 'in' },
-    { t: 0.38, ...bounceStep, ball: [84, 98], ballEase: 'linear' },
-    { t: 0.55, ...bounceStep, ball: [101, 76], ballEase: 'linear' },
-    { t: 0.72, ...bounceStep, hip: [37, 71], ball: [84, 98], ballEase: 'linear' },
+    { t: 0.38, ...bounceStep, ball: [87, 98], ballEase: 'linear' },
+    { t: 0.52, ...bounceStep, ball: [101, 74], ballEase: 'linear' },
+    { t: 0.72, ...bounceStep, hip: [37, 71], ball: [80, 98], ballEase: 'linear' },
     { t: 0.9, ...bounceHold, handL: [50, 58], handR: [50, 58], ball: [56, 60], ballEase: 'linear' },
     { t: 1, ...bounceHold },
   ],
+  steps: [
+    { t: 0, marks: [{ kind: 'ring', at: 'ball' }] },
+    {
+      t: 0.15,
+      marks: [
+        { kind: 'ring', at: 'footR' },
+        { kind: 'arrow', from: [36, 114], to: [52, 114] },
+        { kind: 'arrow', from: [70, 70], to: [84, 92] },
+      ],
+    },
+    { t: 0.38, marks: [{ kind: 'ring', at: 'ball' }] },
+  ],
 };
 
-const shootLoad: Pose = { hip: [32, 77], lean: 4, footL: [28, 106], footR: [36, 106], handL: [41, 57], handR: [43, 59], ball: [47, 55] };
-const shootUp: Pose = { hip: [32, 68], lean: 2, footL: [28, 104], footR: [36, 104], handL: [42, 22], handR: [45, 19], ball: [48, 12] };
+/** 准备投篮：膝盖弯，投篮的手（离我们近的那只）托在球下面，另一只手扶在球旁边。 */
+const shootLoad: Pose = { hip: [32, 77], lean: 4, footL: [28, 106], footR: [37, 106], handL: [47, 51], handR: [44, 60], ball: [46, 52] };
+/** 出手：腿蹬直，手往上伸。 */
+const shootUp: Pose = { hip: [32, 68], lean: 2, footL: [28, 104], footR: [37, 104], handL: [42, 22], handR: [45, 19], ball: [48, 12] };
+/** 跟随：手停在上面，手腕往下压。 */
+const shootFollow: Pose = { ...shootUp, handR: [47, 20] };
 const shoot: Animation = {
   view: 'side',
   duration: 2200,
   scene: 'hoop',
-  poster: 0.4,
+  poster: 0.06,
   frames: [
     { t: 0, ...shootLoad },
     { t: 0.12, ...shootLoad },
     { t: 0.3, ...shootUp, ease: 'out' },
-    { t: 0.4, ...shootUp, ball: [62, 9], ballEase: 'linear' },
-    { t: 0.5, ...shootUp, ball: [78, 10], ballEase: 'linear' },
-    { t: 0.58, ...shootUp, footL: [28, 106], footR: [36, 106], hip: [32, 70], ball: [91, 17], ballEase: 'linear' },
-    { t: 0.64, ...shootUp, footL: [28, 106], footR: [36, 106], hip: [32, 70], ball: [100, 30], ballEase: 'linear' },
+    { t: 0.4, ...shootFollow, ball: [62, 9], ballEase: 'linear' },
+    { t: 0.5, ...shootFollow, ball: [78, 10], ballEase: 'linear' },
+    { t: 0.58, ...shootFollow, footL: [28, 106], footR: [37, 106], hip: [32, 70], ball: [91, 17], ballEase: 'linear' },
+    { t: 0.64, ...shootFollow, footL: [28, 106], footR: [37, 106], hip: [32, 70], ball: [100, 30], ballEase: 'linear' },
     { t: 0.8, ...shootLoad, hip: [32, 72], ball: [100, 98], ballEase: 'in' },
     { t: 0.88, ...shootLoad, ball: [100, 98], ballAlpha: 0 },
     { t: 0.89, ...shootLoad, ballAlpha: 0, ballEase: 'linear' },
     { t: 1, ...shootLoad },
   ],
+  steps: [
+    { t: 0.06, marks: [{ kind: 'ring', at: 'kneeR' }, { kind: 'ring', at: 'kneeL' }] },
+    { t: 0.06, marks: [{ kind: 'ring', at: 'handR' }, { kind: 'ring', at: 'handL' }] },
+    { t: 0.3, marks: [{ kind: 'gaze', to: [99, 30] }, { kind: 'arrow', from: [58, 22], to: [84, 8] }] },
+    { t: 0.5, marks: [{ kind: 'ring', at: 'handR' }] },
+  ],
 };
 
 /** 动画名 → 动画。动作在 data/training-plan.yaml 里用 anim 字段指定用哪个。 */
 export const ANIMATIONS: Record<string, Animation> = {
-  high_knees: highKnees,
-  side_slide: sideSlide,
-  frog_jump: frogJump,
-  one_leg: oneLeg,
   slaps,
   wraps,
   toss_clap: tossClap,
